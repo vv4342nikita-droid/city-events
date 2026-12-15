@@ -1,0 +1,113 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  font-size: 1rem;
+  line-height: 1.6;
+  color: var(--text);
+  background-color: var(--page);
+}
+
+:root {
+  --sky: #e0ecff;
+  --amber: #fef0d8;
+  --coral: #fde2e4;
+  --navy: #24345c;
+  --border: #c5d5f5;
+  --muted: #64718f;
+  --text: #1f293d;
+  --page: #f8faff;
+}
+
+header {
+  background: linear-gradient(
+    135deg,
+    var(--sky),
+    var(--amber) 55%,
+    var(--coral)
+  );
+  padding: 32px 24px;
+  border-bottom: 2px solid var(--border);
+}
+
+header h1 {
+  margin: 0 0 12px;
+  font-size: 2rem;
+  color: var(--navy);
+}
+
+header nav a {
+  margin-right: 16px;
+  color: var(--navy);
+  text-decoration: none;
+  font-weight: 600;
+}
+main {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 32px 24px;
+}
+
+main section + section {
+  margin-top: 40px;
+}
+.card {
+  background-color: var(--amber);
+  border-radius: 16px;
+  padding: 14px;
+  margin-bottom: 12px;
+  box-shadow: 0 2px 6px rgba(36, 52, 92, 0.08);
+}
+
+.card:last-child {
+  margin-bottom: 0;
+}
+
+.card h3 {
+  margin: 0 0 8px;
+  color: var(--navy);
+}
+
+.card p {
+  margin: 0 0 6px;
+}
+
+.card p:last-child {
+  margin-bottom: 0;
+}
+aside {
+  max-width: 720px;
+  margin: 0 auto 32px;
+  padding: 20px 24px;
+  background-color: var(--sky);
+  border: 2px solid var(--border);
+  border-radius: 16px;
+  text-align: center;
+}
+
+aside h2 {
+  margin: 0 0 12px;
+  color: var(--navy);
+}
+
+aside ul {
+  margin: 0 0 12px;
+  padding: 0;
+  list-style: none;
+}
+
+footer {
+  padding: 24px;
+  font-size: 0.875rem;
+  color: var(--muted);
+  text-align: center;
+}
+
+footer p {
+  margin: 0 0 4px;
+}
