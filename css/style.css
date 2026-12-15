@@ -12,15 +12,22 @@ body {
   color: var(--text);
   background-color: var(--page);
 }
+
 img {
   max-width: 100%;
   height: auto;
 }
+
 :root {
   --sky: #e0ecff;
   --amber: #fef0d8;
   --coral: #fde2e4;
   --navy: #24345c;
+  --festive: #7c2d12;
+  --festive-bg: #ffedd5;
+  --badge-concert: #dbeafe;
+  --badge-exhibit: #fce7f3;
+  --badge-theater: #fef3c7;
   --border: #c5d5f5;
   --muted: #64718f;
   --text: #1f293d;
@@ -43,8 +50,9 @@ header {
 
 header h1 {
   margin: 0;
-  font-size: 1.75rem;
-  color: var(--navy);
+  font-size: 2rem;
+  line-height: 1.2;
+  color: var(--festive);
 }
 
 header nav {
@@ -57,6 +65,20 @@ header nav a {
   color: var(--navy);
   text-decoration: none;
   font-weight: 600;
+}
+
+h2 {
+  margin: 0 0 16px;
+  font-size: 1.375rem;
+  line-height: 1.3;
+  color: var(--navy);
+}
+
+h3 {
+  margin: 0 0 8px;
+  font-size: 1.125rem;
+  line-height: 1.35;
+  color: var(--navy);
 }
 
 .layout {
@@ -72,6 +94,32 @@ main section + section {
   margin-top: 32px;
 }
 
+#filters form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+#filters label {
+  font-weight: 600;
+  color: var(--navy);
+}
+
+#filters input {
+  padding: 8px 12px;
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  font: inherit;
+  color: var(--text);
+  background-color: #ffffff;
+}
+
+#filters input:focus-visible {
+  outline: 3px solid var(--festive);
+  outline-offset: 2px;
+}
+
 .cards {
   display: grid;
   grid-template-columns: 1fr;
@@ -80,9 +128,45 @@ main section + section {
 
 .card {
   background-color: var(--amber);
+  border-bottom: 3px solid var(--festive);
   border-radius: 16px;
-  padding: 14px;
+  padding: 16px;
   box-shadow: 0 2px 6px rgba(36, 52, 92, 0.08);
+}
+
+.badge {
+  display: inline-block;
+  margin-bottom: 10px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--navy);
+}
+
+.badge--concert {
+  background-color: var(--badge-concert);
+}
+
+.badge--exhibit {
+  background-color: var(--badge-exhibit);
+}
+
+.badge--theater {
+  background-color: var(--badge-theater);
+}
+
+.event-date {
+  display: inline-block;
+  margin: 0 0 8px;
+  padding: 2px 8px;
+  border-radius: 8px;
+  background-color: var(--festive-bg);
+  color: var(--festive);
+  font-size: 0.875rem;
+  font-weight: 700;
 }
 
 .card h3 {
@@ -122,6 +206,7 @@ footer {
 footer p {
   margin: 0 0 4px;
 }
+
 @media (min-width: 600px) {
   header {
     flex-direction: row;
@@ -145,11 +230,8 @@ footer p {
     grid-template-columns: repeat(2, 1fr);
   }
 }
-@media (min-width: 1024px) {
-  header h1 {
-    font-size: 2rem;
-  }
 
+@media (min-width: 1024px) {
   .layout {
     grid-template-columns: 2fr 1fr;
     gap: 32px;
