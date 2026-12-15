@@ -1,156 +1,119 @@
-const eventsContainer = document.querySelector('#events-list');
-const eventsCount = document.querySelector('#events-count');
+const { createApp, ref, computed } = Vue;
 
-eventsContainer.innerHTML = '';
+const EventCard = {
+  props: {
+    title: { type: String, required: true },
+    category: { type: String, required: true },
+    date: { type: String, required: true }
+  },
+  setup(props) {
+    const categoryClass = computed(() => {
+      if (props.category === 'Концерт') return 'concert';
+      if (props.category === 'Виставка') return 'exhibition';
+      if (props.category === 'Театр') return 'theater';
+      return '';
+    });
 
-console.log('app.js підключено');
-const events = [
-  { title: 'Концерт симфонічного оркестру', category: 'Концерт' },
-  { title: 'Виставка сучасного мистецтва', category: 'Виставка' },
-  { title: 'Вистава «Лісова пісня»', category: 'Театр' },
-  { title: 'Джазовий вечір у філармонії', category: 'Концерт' }
-];
-function renderEvents(list) {
-  eventsContainer.innerHTML = '';
+    const daysLeft = computed(() => {
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const eventDate = new Date(props.date);
+      eventDate.setHours(0, 0, 0, 0);
+      const diffMs = eventDate - today;
+      const diffDays = Math.ceil(diffMs / (1000 * 60 * 60 * 24));
 
-  for (const event of list) {
-    const article = document.createElement('article');
-    article.classList.add('card');
-    article.dataset.category = event.category;
+      if (diffDays > 0) return `Залишилось днів: ${diffDays}`;
+      if (diffDays === 0) return 'Подія сьогодні!';
+      return `Подія минула (${Math.abs(diffDays)} дн. тому)`;
+    });
 
-    if (event.category === 'Концерт') {
-      article.classList.add('concert');
-    } else if (event.category === 'Виставка') {
-      article.classList.add('exhibition');
-    } else if (event.category === 'Театр') {
-      article.classList.add('theater');
+    return { categoryClass, daysLeft };
+  },
+  template: `
+    <article class="card" :class="categoryClass" :data-category="category">
+      <h3>{{ title }}</h3>
+      <p>Категорія: {{ category }}</p>
+      <p class="event-date">Дата: {{ date }}</p>
+      <p><strong>{{ daysLeft }}</strong></p>
+    </article>
+  `
+};
+const app = createApp({
+  components: { EventCard },
+  setup() {
+    const selectedCategory = ref('all');
+    const newTitle = ref('');
+    const newCategory = ref('Концерт');
+    const newDate = ref('');
+
+    const events = ref([
+      { id: 1, title: 'Концерт симфонічного оркестру', category: 'Концерт', date: '2026-12-25' },
+      { id: 2, title: 'Виставка сучасного мистецтва', category: 'Виставка', date: '2026-12-30' },
+      { id: 3, title: 'Вистава «Лісова пісня»', category: 'Театр', date: '2027-01-10' },
+      { id: 4, title: 'Джазовий вечір у філармонії', category: 'Концерт', date: '2027-01-18' }
+    ]);
+
+    const filteredEvents = computed(() => {
+      if (selectedCategory.value === 'all') return events.value;
+      return events.value.filter((event) => event.category === selectedCategory.value);
+    });
+
+    function addEvent() {
+      const trimmed = newTitle.value.trim();
+      if (trimmed.length < 3 || !newDate.value) return;
+
+      events.value.push({
+        id: Date.now(),
+        title: trimmed,
+        category: newCategory.value,
+        date: newDate.value
+      });
+
+      newTitle.value = '';
+      newDate.value = '';
     }
 
-    const titleEl = document.createElement('h3');
-    titleEl.textContent = event.title;
+    return {
+      selectedCategory,
+      newTitle,
+      newCategory,
+      newDate,
+      filteredEvents,
+      addEvent
+    };
+  },
+  template: `
+    <div class="vue-controls">
+      <div id="category-filters">
+        <button type="button" @click="selectedCategory = 'all'">Усі</button>
+        <button type="button" @click="selectedCategory = 'Концерт'">Концерт</button>
+        <button type="button" @click="selectedCategory = 'Виставка'">Виставка</button>
+        <button type="button" @click="selectedCategory = 'Театр'">Театр</button>
+      </div>
 
-    const categoryEl = document.createElement('p');
-    categoryEl.textContent = `Категорія: ${event.category}`;
+      <form @submit.prevent="addEvent" style="margin: 16px 0;">
+        <input type="text" v-model="newTitle" placeholder="Назва події (мін. 3 символи)" required minlength="3">
+        <select v-model="newCategory">
+          <option value="Концерт">Концерт</option>
+          <option value="Виставка">Виставка</option>
+          <option value="Театр">Театр</option>
+        </select>
+        <input type="date" v-model="newDate" required>
+        <button type="submit">Додати подію</button>
+      </form>
+    </div>
 
-    article.appendChild(titleEl);
-    article.appendChild(categoryEl);
-    eventsContainer.appendChild(article);
-  
-  }
-
-  eventsCount.textContent = `Всього подій: ${list.length}`;
-}
-
-renderEvents(events);
-console.log('Кількість подій:', events.length);
-function describeCategory(event) {
-  if (event.category === 'Концерт') {
-    return `${event.title} — музична подія у філармонії`;
-  } else if (event.category === 'Виставка') {
-    return `${event.title} — експозиція в арт-галереї`;
-  } else if (event.category === 'Театр') {
-    return `${event.title} — сценічна вистава`;
-  } else {
-    return `${event.title} — культурна подія міста`;
-  }
-}
-
-console.log(describeCategory(events[0]));
-function showByCategory(list, category) {
-  console.log(`Події категорії «${category}»:`);
-  for (const item of list) {
-    if (item.category === category) {
-      console.log(`- ${item.title}`);
-    }
-  }
-}
-
-showByCategory(events, 'Концерт');
-const shorten = (text, n) => (text.length > n ? text.slice(0, n) + '…' : text);
-
-console.log('Скорочена назва:', shorten(events[0].title, 18));
-const addEventForm = document.querySelector('#add-event-form');
-const titleInput = document.querySelector('#event-title');
-const categoryFilters = document.querySelector('#category-filters');
-
-titleInput.addEventListener('input', () => {
-  if (titleInput.validity.patternMismatch || titleInput.value.trim().length < 3) {
-    titleInput.setCustomValidity('Назва події має містити щонайменше 3 символи.');
-  } else {
-    titleInput.setCustomValidity('');
-  }
-});
-addEventForm.addEventListener('submit', (e) => {
-  e.preventDefault();
-
-  if (!addEventForm.checkValidity()) {
-    addEventForm.reportValidity();
-    return;
-  }
-
-  const formData = new FormData(addEventForm);
-  const newEvent = {
-    title: formData.get('title').trim(),
-    category: formData.get('category'),
-    date: formData.get('date')
-  };
-
-  events.push(newEvent);
-  renderEvents(events);
-  addEventForm.reset();
-});
-categoryFilters.addEventListener('click', (e) => {
-  const button = e.target.closest('button');
-  if (!button) return;
-
-  const selectedCategory = button.dataset.category;
-
-  if (selectedCategory === 'all') {
-    renderEvents(events);
-  } else {
-    const filteredEvents = events.filter((event) => event.category === selectedCategory);
-    renderEvents(filteredEvents);
-  }
-});     
-const refreshButton = document.querySelector('#refresh-events');
-const loadingStatus = document.querySelector('#loading-status');
-const errorMessage = document.querySelector('#error-message');
-
-async function loadPublicEvents(countryCode = 'UA') {
-  loadingStatus.hidden = false;
-  errorMessage.hidden = true;
-  errorMessage.textContent = '';
-
-  try {
-    const response = await fetch(`https://date.nager.at/api/v3/PublicHolidays/2026/${countryCode}`);
-
-    if (response.status === 404) {
-      throw new Error('Дані про події не знайдено');
-    }
-    if (!response.ok) {
-      throw new Error(`Помилка сервера: ${response.status}`);
-    }
-
-    const data = await response.json();
-    const apiEvents = data.map((item) => ({
-      title: `${item.localName} (${item.name})`,
-      category: 'Концерт',
-      date: item.date
-    }));
-
-    events.length = 0;
-    events.push(...apiEvents);
-    renderEvents(events);
-  } catch (error) {
-    errorMessage.textContent = error.message || 'Не вдалося завантажити дані з API.';
-    errorMessage.hidden = false;
-  } finally {
-    loadingStatus.hidden = true;
-  }
-}
-
-refreshButton.addEventListener('click', () => {
-  loadPublicEvents('UA');
+    <div class="cards" id="events-list">
+      <event-card
+        v-for="event in filteredEvents"
+        :key="event.id"
+        :title="event.title"
+        :category="event.category"
+        :date="event.date"
+      />
+    </div>
+    <p id="events-count">Всього подій: {{ filteredEvents.length }}</p>
+  `
 });
 
-loadPublicEvents('XX');
+app.mount('#app');
