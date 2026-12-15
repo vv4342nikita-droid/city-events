@@ -16,45 +16,54 @@
         </nav>
     </header>
 
-    <!-- Основний вміст сторінки -->
-    <main>
-        <!-- Блок фільтра за датою/категорією -->
-        <section id="filters">
-            <h2>Фільтр подій</h2>
-            <form>
-                <label for="category">Категорія:</label>
-                <input type="text" id="category" placeholder="Концерт, виставка...">
+    <div class="layout">
+        <!-- Основний вміст сторінки -->
+        <main>
+            <!-- Блок фільтра за датою/категорією -->
+            <section id="filters">
+                <h2>Фільтр подій</h2>
+                <form>
+                    <label for="category">Категорія:</label>
+                    <input type="text" id="category" placeholder="Концерт, виставка...">
 
-                <label for="date">Дата:</label>
-                <input type="date" id="date">
-            </form>
-        </section>
+                    <label for="date">Дата:</label>
+                    <input type="date" id="date">
+                </form>
+            </section>
 
-        <!-- Список подій (картки) -->
-     <section id="events">
-         <h2>Список подій</h2>
-         <article class="card">
-             <h3>Концерт симфонічного оркестру</h3>
-             <p>Дата: 15 жовтня 2026. Місце: Філармонія.</p>
-         </article>
+            <!-- Список подій (картки) -->
+            <section id="events">
+                <h2>Список подій</h2>
+                <div class="cards">
+                    <article class="card">
+                        <h3>Концерт симфонічного оркестру</h3>
+                        <p>Дата: 15 жовтня 2026. Місце: Філармонія.</p>
+                    </article>
 
-         <article class="card">
-             <h3>Виставка сучасного мистецтва</h3>
-             <p>Дата: 20 жовтня 2026. Місце: Арт-галерея.</p>
-         </article>
-     </section>
-    </main>
+                    <article class="card">
+                        <h3>Виставка сучасного мистецтва</h3>
+                        <p>Дата: 20 жовтня 2026. Місце: Арт-галерея.</p>
+                    </article>
 
-    <!-- Блок деталей обраної події -->
-    <aside id="event-details">
-        <h2>Деталі обраної події</h2>
-        <article>
-            <h3>Концерт симфонічного оркестру</h3>
-            <p><strong>Дата та час:</strong> 15 жовтня 2026, 19:00</p>
-            <p><strong>Місце проведення:</strong> Національна філармонія України</p>
-            <p><strong>Опис:</strong> Вечір класичної музики. У програмі твори всесвітньо відомих композиторів.</p>
-        </article>
-    </aside>
+                    <article class="card">
+                        <h3>Вистава «Лісова пісня»</h3>
+                        <p>Дата: 25 жовтня 2026. Місце: Театр ім. І. Франка.</p>
+                    </article>
+                </div>
+            </section>
+        </main>
+
+        <!-- Блок деталей обраної події -->
+        <aside id="event-details">
+            <h2>Деталі обраної події</h2>
+            <article>
+                <h3>Концерт симфонічного оркестру</h3>
+                <p><strong>Дата та час:</strong> 15 жовтня 2026, 19:00</p>
+                <p><strong>Місце проведення:</strong> Національна філармонія України</p>
+                <p><strong>Опис:</strong> Вечір класичної музики. У програмі твори всесвітньо відомих композиторів.</p>
+            </article>
+        </aside>
+    </div>
 
     <!-- Підвал -->
     <footer>
