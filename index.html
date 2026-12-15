@@ -50,9 +50,12 @@
             </section>
 
             <!-- Список подій (картки) -->
-            <section id="events">
-                <h2>Список подій</h2>
-                <div class="cards" id="events-list">
+         <section id="events">
+             <h2>Список подій</h2>
+             <button type="button" id="refresh-events">Оновити</button>
+             <p id="loading-status" hidden>Завантаження подій...</p>
+             <p id="error-message" role="alert" hidden></p>
+             <div class="cards" id="events-list">
                     <article class="card">
                         <span class="badge badge--concert">Концерт</span>
                         <h3>Концерт симфонічного оркестру</h3>

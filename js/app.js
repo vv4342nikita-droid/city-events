@@ -112,3 +112,45 @@ categoryFilters.addEventListener('click', (e) => {
     renderEvents(filteredEvents);
   }
 });     
+const refreshButton = document.querySelector('#refresh-events');
+const loadingStatus = document.querySelector('#loading-status');
+const errorMessage = document.querySelector('#error-message');
+
+async function loadPublicEvents(countryCode = 'UA') {
+  loadingStatus.hidden = false;
+  errorMessage.hidden = true;
+  errorMessage.textContent = '';
+
+  try {
+    const response = await fetch(`https://date.nager.at/api/v3/PublicHolidays/2026/${countryCode}`);
+
+    if (response.status === 404) {
+      throw new Error('Дані про події не знайдено');
+    }
+    if (!response.ok) {
+      throw new Error(`Помилка сервера: ${response.status}`);
+    }
+
+    const data = await response.json();
+    const apiEvents = data.map((item) => ({
+      title: `${item.localName} (${item.name})`,
+      category: 'Концерт',
+      date: item.date
+    }));
+
+    events.length = 0;
+    events.push(...apiEvents);
+    renderEvents(events);
+  } catch (error) {
+    errorMessage.textContent = error.message || 'Не вдалося завантажити дані з API.';
+    errorMessage.hidden = false;
+  } finally {
+    loadingStatus.hidden = true;
+  }
+}
+
+refreshButton.addEventListener('click', () => {
+  loadPublicEvents('UA');
+});
+
+loadPublicEvents('XX');
