@@ -5,42 +5,44 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Афіша подій міста</title>
     <link rel="stylesheet" href="css/style.css">
-    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
     <script src="js/app.js" defer></script>
 </head>
 <body>
-    <!-- Шапка з назвою і навігацією -->
     <header>
         <h1>Афіша подій міста</h1>
         <nav>
             <a href="#events">Усі події</a>
-            <a href="#event-details">Деталі події</a>
+            <a href="#saved-events">Обрані події</a>
         </nav>
     </header>
 
     <div class="layout">
-        <!-- Основний вміст сторінки -->
         <main>
-            <!-- Список подій (компонентний рендер Vue 3) -->
-            <section id="events">
-                <h2>Список подій</h2>
-                <div id="app"></div>
+            <section id="filters">
+                <h2>Додати подію в обране</h2>
+                <form id="save-event-form">
+                    <label for="event-name">Назва події:</label>
+                    <input type="text" id="event-name" name="name" required minlength="3">
+
+                    <label for="event-location">Локація:</label>
+                    <input type="text" id="event-location" name="location" value="Київ, Центр" required>
+
+                    <label for="event-date">Дата проведення:</label>
+                    <input type="date" id="event-date" name="date" required>
+
+                    <button type="submit">Додати в обране</button>
+                </form>
+            </section>
+
+            <section id="saved-events">
+                <h2>Обрані події міста</h2>
+                <p id="storage-error" role="alert" hidden></p>
+                <div class="cards" id="events-list"></div>
+                <p id="events-count">Всього обраних подій: 0</p>
             </section>
         </main>
-
-        <!-- Блок деталей обраної події -->
-        <aside id="event-details">
-            <h2>Деталі обраної події</h2>
-            <article>
-                <h3>Концерт симфонічного оркестру</h3>
-                <p><strong>Дата та час:</strong> 15 жовтня 2026, 19:00</p>
-                <p><strong>Місце проведення:</strong> Національна філармонія України</p>
-                <p><strong>Опис:</strong> Вечір класичної музики. У програмі твори всесвітньо відомих композиторів.</p>
-            </article>
-        </aside>
     </div>
 
-    <!-- Підвал -->
     <footer>
         <p>Автор проєкту: Гунько Нікіта, 2026</p>
     </footer>
