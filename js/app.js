@@ -69,3 +69,46 @@ showByCategory(events, 'Концерт');
 const shorten = (text, n) => (text.length > n ? text.slice(0, n) + '…' : text);
 
 console.log('Скорочена назва:', shorten(events[0].title, 18));
+const addEventForm = document.querySelector('#add-event-form');
+const titleInput = document.querySelector('#event-title');
+const categoryFilters = document.querySelector('#category-filters');
+
+titleInput.addEventListener('input', () => {
+  if (titleInput.validity.patternMismatch || titleInput.value.trim().length < 3) {
+    titleInput.setCustomValidity('Назва події має містити щонайменше 3 символи.');
+  } else {
+    titleInput.setCustomValidity('');
+  }
+});
+addEventForm.addEventListener('submit', (e) => {
+  e.preventDefault();
+
+  if (!addEventForm.checkValidity()) {
+    addEventForm.reportValidity();
+    return;
+  }
+
+  const formData = new FormData(addEventForm);
+  const newEvent = {
+    title: formData.get('title').trim(),
+    category: formData.get('category'),
+    date: formData.get('date')
+  };
+
+  events.push(newEvent);
+  renderEvents(events);
+  addEventForm.reset();
+});
+categoryFilters.addEventListener('click', (e) => {
+  const button = e.target.closest('button');
+  if (!button) return;
+
+  const selectedCategory = button.dataset.category;
+
+  if (selectedCategory === 'all') {
+    renderEvents(events);
+  } else {
+    const filteredEvents = events.filter((event) => event.category === selectedCategory);
+    renderEvents(filteredEvents);
+  }
+});     
