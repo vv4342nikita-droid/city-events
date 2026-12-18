@@ -242,3 +242,46 @@ footer p {
     grid-template-columns: repeat(3, 1fr);
   }
 }
+@keyframes cardFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.card--animated {
+  animation: cardFadeIn 0.45s ease-out both;
+}
+
+.animations-paused .card--animated {
+  animation-play-state: paused;
+}
+
+.days-progress {
+  width: 100%;
+  height: 8px;
+  background: #e2e8f0;
+  border-radius: 999px;
+  overflow: hidden;
+  margin: 8px 0;
+}
+
+.days-progress__fill {
+  width: 0%;
+  height: 100%;
+  background: #2f7d32;
+  border-radius: 999px;
+  transition: width 0.6s ease, background-color 0.4s ease;
+}
+
+.days-progress__fill--soon {
+  background: #d97706;
+}
+
+.days-progress__fill--past {
+  background: #94a3b8;
+}
