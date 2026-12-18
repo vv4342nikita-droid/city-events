@@ -4,6 +4,15 @@ const STORE_NAME = 'savedEvents';
 
 const appContainer = document.querySelector('#app');
 
+function escapeHtml(str) {
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
 const eventsCatalog = [
   {
     id: 1,
@@ -101,10 +110,10 @@ function renderHome() {
       <div class="cards">
         ${eventsCatalog.map((ev) => `
           <article class="card">
-            <h3>${ev.name}</h3>
-            <p>Локація: ${ev.location}</p>
-            <p class="event-date">Дата: ${ev.date}</p>
-            <a href="#/events/${ev.id}" data-link>Детальніше</a>
+            <h3>${escapeHtml(ev.name)}</h3>
+            <p>Локація: ${escapeHtml(ev.location)}</p>
+            <p class="event-date">Дата: ${escapeHtml(ev.date)}</p>
+            <a href="#/events/${Number(ev.id)}" data-link>Детальніше</a>
           </article>
         `).join('')}
       </div>
@@ -125,11 +134,11 @@ async function renderDetails(id) {
   appContainer.innerHTML = `
     <section id="event-details">
       <a href="#/" data-link>← Назад до списку подій</a>
-      <h2>${eventItem.name}</h2>
+      <h2>${escapeHtml(eventItem.name)}</h2>
       <article class="card">
-        <p><strong>Дата:</strong> ${eventItem.date}</p>
-        <p><strong>Місце проведення:</strong> ${eventItem.location}</p>
-        <p><strong>Опис:</strong> ${eventItem.description}</p>
+        <p><strong>Дата:</strong> ${escapeHtml(eventItem.date)}</p>
+        <p><strong>Місце проведення:</strong> ${escapeHtml(eventItem.location)}</p>
+        <p><strong>Опис:</strong> ${escapeHtml(eventItem.description)}</p>
         <button type="button" id="save-btn" ${isSaved ? 'disabled' : ''}>
           ${isSaved ? 'Вже у збережених' : 'Додати у збережені'}
         </button>
@@ -161,10 +170,10 @@ async function renderSaved() {
         <div class="cards">
           ${items.map((item) => `
             <article class="card">
-              <h3>${item.name}</h3>
-              <p>Локація: ${item.location}</p>
-              <p class="event-date">Дата: ${item.date}</p>
-              <button type="button" data-delete-id="${item.id}">Видалити</button>
+              <h3>${escapeHtml(item.name)}</h3>
+              <p>Локація: ${escapeHtml(item.location)}</p>
+              <p class="event-date">Дата: ${escapeHtml(item.date)}</p>
+              <button type="button" data-delete-id="${Number(item.id)}">Видалити</button>
             </article>
           `).join('')}
         </div>
