@@ -1,19 +1,39 @@
-const STORAGE_KEY = 'savedEvents';
 const DB_NAME = 'CityEventsDB';
 const DB_VERSION = 1;
 const STORE_NAME = 'savedEvents';
 
-const saveEventForm = document.querySelector('#save-event-form');
-const eventsList = document.querySelector('#events-list');
-const eventsCount = document.querySelector('#events-count');
-const storageError = document.querySelector('#storage-error');
-const savedEventsSection = document.querySelector('#saved-events');
-const toggleAnimationsBtn = document.querySelector('#toggle-animations');
+const appContainer = document.querySelector('#app');
 
-function showStorageError(message) {
-  storageError.textContent = message;
-  storageError.hidden = false;
-}
+const eventsCatalog = [
+  {
+    id: 1,
+    name: 'Концерт симфонічного оркестру',
+    location: 'Національна філармонія України',
+    date: '2026-12-25',
+    description: 'Вечір класичної музики. У програмі твори всесвітньо відомих композиторів.'
+  },
+  {
+    id: 2,
+    name: 'Виставка сучасного мистецтва',
+    location: 'Мистецький Арсенал',
+    date: '2026-12-30',
+    description: 'Сучасні інсталяції, живопис та скульптури українських митців.'
+  },
+  {
+    id: 3,
+    name: 'Вистава «Лісова пісня»',
+    location: 'Театр імені Івана Франка',
+    date: '2027-01-10',
+    description: 'Сучасна постановка класичної драми-феєрії Лесі Українки.'
+  },
+  {
+    id: 4,
+    name: 'Джазовий вечір у філармонії',
+    location: 'Київська філармонія',
+    date: '2027-01-18',
+    description: 'Жива музика та імпровізації від провідних джазових виконавців.'
+  }
+];
 
 function openDB() {
   return new Promise((resolve, reject) => {
@@ -61,125 +81,126 @@ async function deleteEventItem(id) {
   });
 }
 
-async function migrateFromLocalStorage() {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return;
-    const legacyItems = JSON.parse(raw);
-    if (Array.isArray(legacyItems) && legacyItems.length > 0) {
-      for (const item of legacyItems) {
-        await addEventItem(item);
-      }
-    }
-    localStorage.removeItem(STORAGE_KEY);
-  } catch (error) {
-    console.error('Помилка міграції з localStorage:', error);
-  }
+function getCurrentPath() {
+  const hash = location.hash.slice(1);
+  return hash || '/';
 }
 
-function getDaysProgress(dateStr) {
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-  const eventDate = new Date(dateStr);
-  eventDate.setHours(0, 0, 0, 0);
-  const diffDays = Math.ceil((eventDate - today) / (1000 * 60 * 60 * 24));
-
-  if (diffDays < 0) {
-    return {
-      label: `Подія минула (${Math.abs(diffDays)} дн. тому)`,
-      percent: 100,
-      modifier: 'days-progress__fill--past'
-    };
-  }
-  if (diffDays === 0) {
-    return {
-      label: 'Подія сьогодні!',
-      percent: 100,
-      modifier: 'days-progress__fill--soon'
-    };
-  }
-  const percent = Math.max(8, Math.min(100, Math.round(((30 - Math.min(diffDays, 30)) / 30) * 100)));
-  const modifier = diffDays <= 7 ? 'days-progress__fill--soon' : '';
-  return {
-    label: `Залишилось днів: ${diffDays}`,
-    percent,
-    modifier
-  };
+function matchRoute(path) {
+  if (path === '/') return { view: 'home' };
+  if (path === '/saved') return { view: 'saved' };
+  const eventMatch = path.match(/^\/events\/(\d+)$/);
+  if (eventMatch) return { view: 'details', id: Number(eventMatch[1]) };
+  return { view: 'notfound' };
 }
 
-function renderSavedEvents(items) {
-  eventsList.innerHTML = items.map((item) => {
-    const progress = getDaysProgress(item.date);
-    return `
-      <article class="card card--animated">
-        <h3>${item.name}</h3>
-        <p>Локація: ${item.location}</p>
-        <p class="event-date">Дата: ${item.date}</p>
-        <p><strong>${progress.label}</strong></p>
-        <div class="days-progress" aria-hidden="true">
-          <div class="days-progress__fill ${progress.modifier}" data-target-width="${progress.percent}%"></div>
-        </div>
-        <button type="button" data-delete-id="${item.id}">Видалити</button>
+function renderHome() {
+  appContainer.innerHTML = `
+    <section id="events">
+      <h2>Найближчі події</h2>
+      <div class="cards">
+        ${eventsCatalog.map((ev) => `
+          <article class="card">
+            <h3>${ev.name}</h3>
+            <p>Локація: ${ev.location}</p>
+            <p class="event-date">Дата: ${ev.date}</p>
+            <a href="#/events/${ev.id}" data-link>Детальніше</a>
+          </article>
+        `).join('')}
+      </div>
+    </section>
+  `;
+}
+
+async function renderDetails(id) {
+  const eventItem = eventsCatalog.find((ev) => ev.id === id);
+  if (!eventItem) {
+    renderNotFound();
+    return;
+  }
+
+  const saved = await getAllEvents();
+  const isSaved = saved.some((item) => item.id === eventItem.id);
+
+  appContainer.innerHTML = `
+    <section id="event-details">
+      <a href="#/" data-link>← Назад до списку подій</a>
+      <h2>${eventItem.name}</h2>
+      <article class="card">
+        <p><strong>Дата:</strong> ${eventItem.date}</p>
+        <p><strong>Місце проведення:</strong> ${eventItem.location}</p>
+        <p><strong>Опис:</strong> ${eventItem.description}</p>
+        <button type="button" id="save-btn" ${isSaved ? 'disabled' : ''}>
+          ${isSaved ? 'Вже у збережених' : 'Додати у збережені'}
+        </button>
       </article>
-    `;
-  }).join('');
+    </section>
+  `;
 
-  eventsCount.textContent = `Всього обраних подій: ${items.length}`;
+  const saveBtn = document.querySelector('#save-btn');
+  if (saveBtn && !isSaved) {
+    saveBtn.addEventListener('click', async () => {
+      await addEventItem({
+        id: eventItem.id,
+        name: eventItem.name,
+        location: eventItem.location,
+        date: eventItem.date
+      });
+      saveBtn.textContent = 'Вже у збережених';
+      saveBtn.disabled = true;
+    });
+  }
+}
 
-  requestAnimationFrame(() => {
-    eventsList.querySelectorAll('.days-progress__fill').forEach((bar) => {
-      bar.style.width = bar.dataset.targetWidth;
+async function renderSaved() {
+  const items = await getAllEvents();
+  appContainer.innerHTML = `
+    <section id="saved-events">
+      <h2>Збережені події</h2>
+      ${items.length === 0 ? '<p>Список збережених подій порожній.</p>' : `
+        <div class="cards">
+          ${items.map((item) => `
+            <article class="card">
+              <h3>${item.name}</h3>
+              <p>Локація: ${item.location}</p>
+              <p class="event-date">Дата: ${item.date}</p>
+              <button type="button" data-delete-id="${item.id}">Видалити</button>
+            </article>
+          `).join('')}
+        </div>
+      `}
+      <p>Всього збережених: ${items.length}</p>
+    </section>
+  `;
+
+  appContainer.querySelectorAll('[data-delete-id]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      await deleteEventItem(Number(btn.dataset.deleteId));
+      renderSaved();
     });
   });
 }
 
-async function refreshSavedEvents() {
-  try {
-    const items = await getAllEvents();
-    renderSavedEvents(items);
-  } catch (error) {
-    showStorageError('Не вдалося зчитати дані з IndexedDB.');
-  }
+function renderNotFound() {
+  appContainer.innerHTML = `
+    <section>
+      <h2>404 — Сторінку не знайдено</h2>
+      <p>Запитуваного маршруту не існує.</p>
+      <a href="#/" data-link>Повернутися на головну</a>
+    </section>
+  `;
 }
 
-saveEventForm.addEventListener('submit', async (e) => {
-  e.preventDefault();
-  const formData = new FormData(saveEventForm);
-  const newItem = {
-    id: Date.now(),
-    name: formData.get('name').trim(),
-    location: formData.get('location').trim(),
-    date: formData.get('date')
-  };
+async function router() {
+  const route = matchRoute(getCurrentPath());
+  if (route.view === 'home') renderHome();
+  else if (route.view === 'details') await renderDetails(route.id);
+  else if (route.view === 'saved') await renderSaved();
+  else renderNotFound();
+}
 
-  try {
-    await addEventItem(newItem);
-    await refreshSavedEvents();
-    saveEventForm.reset();
-  } catch (error) {
-    showStorageError('Помилка збереження події у IndexedDB.');
-  }
+window.addEventListener('hashchange', router);
+window.addEventListener('DOMContentLoaded', () => {
+  if (!location.hash) location.hash = '#/';
+  router();
 });
-
-eventsList.addEventListener('click', async (e) => {
-  const deleteBtn = e.target.closest('[data-delete-id]');
-  if (!deleteBtn) return;
-  const idToDelete = Number(deleteBtn.dataset.deleteId);
-
-  try {
-    await deleteEventItem(idToDelete);
-    await refreshSavedEvents();
-  } catch (error) {
-    showStorageError('Не вдалося видалити подію з IndexedDB.');
-  }
-});
-
-toggleAnimationsBtn.addEventListener('click', () => {
-  const isPaused = savedEventsSection.classList.toggle('animations-paused');
-  toggleAnimationsBtn.textContent = isPaused ? 'Відновити анімацію' : 'Пауза анімації';
-});
-
-(async function initStorage() {
-  await migrateFromLocalStorage();
-  await refreshSavedEvents();
-})();
